@@ -115,8 +115,13 @@ hr.d{border:0;border-top:.14em dashed #999;margin:.5em 0}
 .bc{height:1.7em;margin:.4em .5em .2em;background:repeating-linear-gradient(90deg,#111 0 .12em,transparent .12em .22em,#111 .22em .42em,transparent .42em .5em,#111 .5em .56em,transparent .56em .76em)}
 .th{text-align:center;font-size:.72em;color:#444}
 .foot{width:100%;display:flex;justify-content:space-between;align-items:stretch;gap:.6em;padding-top:.8em;z-index:3}
-#again{font-size:.7em;padding:.95em 1em;flex:none}
-#prize{font-family:var(--th);font-weight:700;font-size:.9em;letter-spacing:0;padding:.55em .9em;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;flex:1 1 auto;max-width:11em;background:linear-gradient(#5ee7ff,#1e90ff);box-shadow:0 .28em 0 #0b3a78,0 0 0 .18em #000 inset,0 0 0 .3em #bdf3ff inset;text-shadow:.08em .08em 0 #0b3a78}
+#again,.again{font-size:.7em;padding:.95em 1em;flex:none}
+#prize,.prize{font-family:var(--th);font-weight:700;font-size:.9em;letter-spacing:0;padding:.55em .9em;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;flex:1 1 auto;max-width:11em;background:linear-gradient(#5ee7ff,#1e90ff);box-shadow:0 .28em 0 #0b3a78,0 0 0 .18em #000 inset,0 0 0 .3em #bdf3ff inset;text-shadow:.08em .08em 0 #0b3a78}
+#egg{background:#fff;color:#000;padding:calc(3.4em + env(safe-area-inset-top)) 1em calc(.8em + env(safe-area-inset-bottom))}
+#egg .eh{font-family:var(--px);font-size:.85em;text-align:center;color:#000;letter-spacing:.08em;margin-bottom:.9em}
+#egg .txt{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:0 .3em;font-size:1.02em;line-height:1.65;color:#000}
+#egg .txt p{margin:0 0 .9em;color:#000}
+#egg .foot{padding-top:.6em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -154,6 +159,16 @@ hr.d{border:0;border-top:.14em dashed #999;margin:.5em 0}
     <div id="cd"></div>
     <div id="hint">ลากปุ่มด้านล่างซ้าย-ขวา<br>เพื่อเก็บของที่ตกลงมา</div>
     <div id="bar"><div class="in"><div id="track"></div><div id="thumb"><svg viewBox="0 0 36 20"><path d="M2 10l10-8v16zM34 10l-10-8v16z" fill="#4a1b00"/></svg></div></div></div>
+  </section>
+
+  <section id="egg" class="screen">
+    <div class="eh">EASTER EGG</div>
+    <div class="txt">
+      <p>ถึงผู้เล่นที่ตั้งใจเก็บแต่ก้อนอึอย่างเดียว ผมคิดไว้แล้วว่าจะต้องมีคนอย่างท่านอยู่บนโลกใบนี้ ผมจึงได้ใส่ easter egg ข้อความนี้เอาไว้</p>
+      <p>อยากจะบอกว่าท่านเป็นคนที่มีพรสวรรค์ด้านเกมส์และจินตนาการสูงส่ง ถ้าอยากร่วมทีมสร้าง App game กับ ai champion สามารถติดต่อมาหลังไมค์ได้นะครับ พวกเราจะรอท่านเสมอ..</p>
+      <p>และของรางวัลที่ท่านพยายามมุ่งเก็บอึ ขอให้ท่านเดินมาชั้น 14 มาที่ผม (โอ๊ต) แตะไหล่ผมเบาๆแล้วบอกว่า เลี้ยงกาแฟเตาบินค่าเก็บอึหน่อย เราจะลงไปคุยชั้น 1 กดกาแฟกัน . แล้วเจอกันครับ</p>
+    </div>
+    <div class="foot"><a id="prize2" class="btn prize" href="https://forms.cloud.microsoft/r/M23zhYzZDf" target="_blank" rel="noopener noreferrer">ส่งรูปบิลลุ้นรางวัล</a><button id="again2" class="btn again">START AGAIN</button></div>
   </section>
 
   <section id="bill" class="screen">
@@ -490,7 +505,8 @@ async function endGame(){
   await sleep(1700);
   if(G!==g)return;
   el.className='';el.textContent='';
-  showBill(g);
+  const onlyPoop=g.counts.poop>0&&ITEMS.slice(0,5).every(i=>g.counts[i.id]===0);
+  if(onlyPoop)showEgg(g);else showBill(g);
 }
 
 /* ---------- Bill ---------- */
@@ -532,7 +548,15 @@ function showBill(g){
     })(t0);
   },1550);
 }
-$('#again').addEventListener('click',()=>{billTok++;G=null;Au.S.click();buildCards();show('select');Au.play('title');});
+function again(){billTok++;G=null;Au.S.click();buildCards();show('select');Au.play('title');}
+$('#again').addEventListener('click',again);
+$('#again2').addEventListener('click',again);
+function showEgg(g){
+  billTok++;
+  $('#egg .txt').scrollTop=0;
+  show('egg');layout();
+  Au.play('title');
+}
 
 /* ---------- confetti พิกเซล ---------- */
 function startConfetti(tok){
